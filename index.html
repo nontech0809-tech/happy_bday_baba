@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Happy Birthday, PUTTU! 🎂</title>
+  <meta name="description" content="A tiny website made with love to celebrate my BABA.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='0.9em' font-size='90'%3E💖%3C/text%3E%3C/svg%3E">
+  <script defer src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <style>
+    :root{
+      --ink: #0F172A;
+      --blush: #FDE2E4;
+      --pink: #FAD2E1;
+      --mint: #E2ECE9;
+      --periwinkle: #DEE2FF;
+      --white: #ffffff;
+      --radius: 24px;
+      --shadow: 0 10px 30px rgba(15,23,42,0.08);
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body{
+      margin:0; font-family: 'Poppins', system-ui, -apple-system, Segoe UI, Roboto, sans-serif; color: var(--ink);
+      background: linear-gradient(180deg, var(--blush), var(--pink) 35%, var(--mint) 70%, var(--periwinkle));
+      background-attachment: fixed;
+      line-height:1.6;
+    }
+    a{ color: inherit; text-decoration: none; }
+    .container{ width:min(1100px, 92%); margin:0 auto; }
+    .btn{ display:inline-block; padding:14px 22px; border-radius: 14px; background: var(--ink); color:white; box-shadow: var(--shadow); transform: translateY(0); transition: transform .2s ease, box-shadow .2s ease; }
+    .btn:hover{ transform: translateY(-2px); box-shadow: 0 14px 40px rgba(15,23,42,0.12); }
+    .card{ background: rgba(255,255,255,.7); backdrop-filter: blur(8px); border-radius: var(--radius); box-shadow: var(--shadow); padding: 24px; }
+
+    /* Splash */
+    .splash{ position:fixed; inset:0; display:grid; place-items:center; z-index:9999; background: radial-gradient(circle at 30% 20%, #fff6, transparent 60%), linear-gradient(180deg, var(--blush), var(--pink)); }
+    .envelope{ width: 260px; height: 180px; position: relative; cursor: pointer; transform: scale(1); transition: transform .25s ease; }
+    .envelope:hover{ transform: scale(1.03); }
+    .envelope .body{ position:absolute; inset:0; background:#fff; border-radius: 12px; box-shadow: var(--shadow); }
+    .envelope .flap{ position:absolute; left:0; right:0; top:0; height:50%; background: linear-gradient(180deg, #fff, #f2f2f2); clip-path: polygon(0 0, 100% 0, 50% 100%); transform-origin: top; transition: transform .6s cubic-bezier(.2,.8,.2,1); }
+    .heart{ position:absolute; inset:auto 0 14px 0; margin:auto; width: 64px; height: 64px; filter: drop-shadow(0 6px 12px rgba(0,0,0,.15)); }
+    .splash h1{ margin-top: 24px; font-family: 'Dancing Script', cursive; font-size: clamp(36px, 6vw, 64px); text-align:center; }
+    .open .flap{ transform: rotateX(160deg); }
+    .hide{ opacity:0; pointer-events:none; transition: opacity .6s ease .2s; }
+
+    header.hero{ padding: 120px 0 48px; text-align:center; }
+    .hero h1{ font-family:'Dancing Script', cursive; font-size: clamp(48px, 10vw, 96px); margin: 0 0 8px; }
+    .hero p.sub{ font-size: clamp(16px, 2.5vw, 20px); opacity:.8; margin: 0 0 18px; }
+    .meta{ display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+    .pill{ padding:8px 14px; background: rgba(255,255,255,.65); border-radius:999px; box-shadow: var(--shadow); font-size:14px; }
+
+    .countdown { margin-top: 18px; font-weight:600; }
+
+    section{ padding: 42px 0; }
+    section h2{ font-family:'Dancing Script', cursive; font-size: clamp(28px, 5vw, 40px); margin: 0 0 18px; text-align:center; }
+
+    .photos{ display:grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap:16px; }
+    .polaroid{ background:#fff; border-radius: 16px; padding:10px; box-shadow: var(--shadow); transform: rotate(var(--r, 0deg)); transition: transform .2s ease; }
+    .polaroid:hover{ transform: rotate(var(--r, 0deg)) scale(1.02); }
+    .polaroid img{ width:100%; height: 220px; object-fit: cover; border-radius: 12px; display:block; }
+    .polaroid p{ margin:8px 4px 2px; font-size: 12px; opacity:.8; }
+
+    .grid{ display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:16px; }
+    .reason{ padding:18px; border-radius: 18px; background: rgba(255,255,255,.75); box-shadow: var(--shadow); }
+
+    .letter{ font-size: 16px; background: rgba(255,255,255,.8); border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow); }
+    .letter h3{ font-family:'Dancing Script', cursive; font-size: 28px; margin:0 0 6px; }
+
+    .coupons{ display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:16px; }
+    .coupon{ perspective: 900px; }
+    .coupon-inner{ position:relative; transform-style: preserve-3d; transition: transform .6s; }
+    .coupon-front, .coupon-back{
+      position:absolute; inset:0; display:grid; place-items:center; padding:24px; border-radius:18px; background:#fff; box-shadow: var(--shadow);
+      backface-visibility: hidden; text-align:center; font-size:18px; line-height:1.4; min-height:170px; word-wrap:break-word;
+    }
+    .coupon-back{ transform: rotateY(180deg); }
+    .coupon.flipped .coupon-inner{ transform: rotateY(180deg); }
+
+    .wishbox{ display:flex; gap:10px; flex-wrap:wrap; justify-content:center; align-items:center; }
+    .wishbox textarea{ padding:12px 14px; border-radius:14px; border:none; width:min(520px, 85%); min-height:96px; box-shadow: var(--shadow); resize: vertical; }
+
+    /* Extra spacing before final section */
+    section#surprise{ margin-top: 3cm; }
+
+    footer{ text-align:center; padding: 26px 0 60px; font-size:14px; opacity:.7; }
+
+    .reveal{ opacity:0; transform: translateY(18px); transition: opacity .6s ease, transform .6s ease; }
+    .reveal.show{ opacity:1; transform: translateY(0); }
+
+    @media (max-width: 420px){
+      .polaroid img{ height: 180px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="splash" class="splash" aria-live="polite">
+    <div class="envelope" id="openBtn" aria-label="Open birthday letter" role="button" tabindex="0">
+      <div class="body"></div>
+      <div class="flap"></div>
+      <svg class="heart" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12.001 20.727C-7.999 10 6.001 0 12.001 6c6-6 20 4 0 14.727Z" fill="#ff6b88"/>
+      </svg>
+    </div>
+    <h1>For Puttu 💌<br/><span style="font-size:16px; opacity:.8">(Tap anywhere to open)</span></h1>
+  </div>
+
+  <header class="hero container">
+    <h1>Happy Birthday, <span id="herName">BABA</span> ✨</h1>
+    <p class="sub">You make ordinary days feel like a festival.</p>
+    <div class="meta">
+      <span class="pill">To: My baba</span>
+      <span class="pill">Nickname: Puttu</span>
+      <span class="pill">Date: 29 Sept 2025</span>
+    </div>
+    <div class="countdown" id="countdown">⏳ Counting down to midnight…</div>
+  </header>
+
+  <main class="container">
+    <!-- BOBA -->
+    <section class="reveal" id="her-photos">
+      <h2>BOBA: Best of Baba Avatars</h2>
+      <div class="photos">
+        <figure class="polaroid" style="--r:-2deg">
+          <img src="assets/boba1.jpg" alt="Sunshine face"><p>Sunshine face</p>
+        </figure>
+        <figure class="polaroid" style="--r:2deg">
+          <img src="assets/boba2.jpg" alt="Pretty eyes"><p>Pretty eyes</p>
+        </figure>
+        <figure class="polaroid" style="--r:-1deg">
+          <img src="assets/boba3.jpg" alt="Cutest smile"><p>Cutest smile</p>
+        </figure>
+        <figure class="polaroid" style="--r:1deg">
+          <img src="assets/boba4.jpg" alt="Glow queen"><p>Glow queen</p>
+        </figure>
+        <figure class="polaroid" style="--r:-3deg">
+          <img src="assets/boba5.jpg" alt="Soft sparkle"><p>Soft sparkle</p>
+        </figure>
+      </div>
+    </section>
+
+    <!-- Everyone's Favourite -->
+    <section class="reveal" id="favourites">
+      <h2>Everyone's Favourite</h2>
+      <div class="photos">
+        <figure class="polaroid" style="--r:-2deg">
+          <img src="assets/fav1.jpg" alt="Ajji's Favourite"><p>Ajji's Favourite 👵</p>
+        </figure>
+        <figure class="polaroid" style="--r:2deg">
+          <img src="assets/fav2.jpg" alt="Mummy's Favourite"><p>Mummy's Favourite 🤱</p>
+        </figure>
+        <figure class="polaroid" style="--r:-1deg">
+          <img src="assets/fav3.jpg" alt="Pappa's Favourite"><p>Pappa's Favourite 👨</p>
+        </figure>
+        <figure class="polaroid" style="--r:1deg">
+          <img src="assets/fav4.jpg" alt="Akka's Favourite"><p>Akka's Favourite 👧</p>
+        </figure>
+        <figure class="polaroid" style="--r:-3deg">
+          <img src="assets/fav5.jpg" alt="Acchu's Favourite"><p>Acchu's Favourite 🧒</p>
+        </figure>
+      </div>
+    </section>
+
+    <!-- Reasons -->
+    <section class="reveal" id="reasons">
+      <h2>10 Reasons I Like You</h2>
+      <div class="grid">
+        <div class="reason">1) Your beautiful heart</div>
+        <div class="reason">2) The way you say “tikee” when things are "not tikee"</div>
+        <div class="reason">3) Your laugh (instant mood lift)</div>
+        <div class="reason">4) Your weird snack combos</div>
+        <div class="reason">5) The way you care for people</div>
+        <div class="reason">6) Your unwavering support (always had my back)</div>
+        <div class="reason">7) Your music taste</div>
+        <div class="reason">8) Our comfortable silences</div>
+        <div class="reason">9) Your dreams (and the places we need to visit)</div>
+        <div class="reason">10) Because you’re you</div>
+      </div>
+    </section>
+
+    <!-- Letter -->
+    <section class="reveal" id="letter">
+      <h2>Read Me, Birthday Girl</h2>
+      <div class="letter">
+        <h3>Dear Baba,</h3>
+        <p>Take a deep breath and smile. This is your day. I was trying to write something perfect—but then I remembered, you love me even when I’m not. Thank you for being my favorite person, my safest place, and the sparkle in my every day.</p>
+        <p>We’re apart today, but my heart is right there with you—saving every hug and every laugh for when we meet. Until then, close your eyes and make a wish. I’m making the same one.</p>
+        <p>Happy Birthday, Baba. I’m so, so lucky to have you. ♡</p>
+        <p style="margin-top:10px">Always yours,<br>Shivansh</p>
+      </div>
+    </section>
+
+    <!-- Coupons -->
+    <section class="reveal" id="coupons">
+      <h2>Puttu's Birthday coupons</h2>
+      <div class="coupons">
+        <div class="coupon"><div class="coupon-inner">
+          <div class="coupon-front">✍️ A hand-written letter</div>
+          <div class="coupon-back">whenever I make mistakes. 😉</div>
+        </div></div>
+        <div class="coupon"><div class="coupon-inner">
+          <div class="coupon-front">🍲 Your favourite food</div>
+          <div class="coupon-back">cooked by 5-star chef — ohh that's me 😂</div>
+        </div></div>
+        <div class="coupon"><div class="coupon-inner">
+          <div class="coupon-front">🎬 Movie night</div>
+          <div class="coupon-back">Mahavatara Narsimha? Lokah? Maybe both? 🙂</div>
+        </div></div>
+        <div class="coupon"><div class="coupon-inner">
+          <div class="coupon-front">🏸 Smashing Badminton game</div>
+          <div class="coupon-back">whenever my Baba wants 🙈</div>
+        </div></div>
+        <div class="coupon"><div class="coupon-inner">
+          <div class="coupon-front">🥾 Weekend treks</div>
+          <div class="coupon-back">Kumara Parvata is waiting for you, ji!</div>
+        </div></div>
+      </div>
+    </section>
+
+    <!-- Final Surprise -->
+    <section class="reveal" id="surprise">
+      <h2>One Last Thing…</h2>
+      <div class="card" style="text-align:center">
+        <p>Make a wish and press the button.</p>
+        <div class="wishbox">
+          <textarea id="wish" placeholder="Type your birthday wish…" rows="3"></textarea>
+          <button id="sendBtn" class="btn" type="button">Hit me slowly baba to send your wish</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Made by your baba with love💖 for my baba — <span style="opacity:.9">2025</span>
+  </footer>
+
+  <script>
+    // --- Splash controls ---
+    const splash = document.getElementById('splash');
+    const openBtn = document.getElementById('openBtn');
+    function openEnvelope(){
+      if(!splash) return;
+      openBtn?.classList.add('open');
+      setTimeout(() => {
+        try { confetti({ particleCount: 160, spread: 80, origin: { y: 0.6 } }); } catch(e){}
+        splash.classList.add('hide');
+        setTimeout(()=> splash.remove(), 800);
+      }, 450);
+    }
+    openBtn.addEventListener('click', openEnvelope);
+    splash.addEventListener('click', (e)=>{ if(e.target === splash) openEnvelope(); });
+    openBtn.addEventListener('keydown', (e)=>{ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openEnvelope(); } });
+    window.addEventListener('keydown', (e)=>{ if(e.key === 'Escape') openEnvelope(); });
+    setTimeout(openEnvelope, 8000);
+
+    // --- Countdown ---
+    const target = new Date('2025-09-29T00:00:00+05:30').getTime();
+    const el = document.getElementById('countdown');
+    function tick(){
+      const now = Date.now();
+      const diff = target - now;
+      if(diff <= 0){ el.textContent = '🎉 It\'s your day baba! Happy Birthday!'; return; }
+      const d = Math.floor(diff/86400000);
+      const h = Math.floor((diff%86400000)/3600000);
+      const m = Math.floor((diff%3600000)/60000);
+      const s = Math.floor((diff%60000)/1000);
+      el.textContent = `⏳ ${d}d ${h}h ${m}m ${s}s to go`;
+    }
+    tick(); setInterval(tick, 1000);
+
+    // --- Coupons flip ---
+    document.querySelectorAll('.coupon').forEach(c => {
+      c.addEventListener('click', ()=> c.classList.toggle('flipped'));
+    });
+
+    // --- Wish send (Formspree) ---
+    const FORMSPREE_URL = "https://formspree.io/f/xeoredlv";
+    const sendBtn = document.getElementById('sendBtn');
+    sendBtn.addEventListener('click', async ()=>{
+      const msg = (document.getElementById('wish')?.value || '').trim();
+      if(!msg){ alert('Type a message first 😊'); return; }
+      sendBtn.disabled = true; sendBtn.textContent = 'Sending…';
+      try{
+        const r = await fetch(FORMSPREE_URL, {
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({ message: msg })
+        });
+        if(r.ok){
+          alert('Your wish has been sent to Shivansh 💌');
+          document.getElementById('wish').value='';
+        }else{
+          alert('Something went wrong. Please try again later.');
+        }
+      }catch(e){
+        alert('Network error. Please try again.');
+      }finally{
+        sendBtn.disabled = false; sendBtn.textContent = 'Hit me slowly baba to send your wish';
+      }
+    });
+
+    // --- Reveal on scroll ---
+    const obs = new IntersectionObserver(entries=>{
+      entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('show'); obs.unobserve(e.target); } });
+    }, { threshold: .15 });
+    document.querySelectorAll('.reveal').forEach(n=> obs.observe(n));
+  </script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+See README in chat. Replace assets with your photos; deploy entire folder. Formspree endpoint wired.
